@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ONOS APC Journal Finder</title>
+<meta name="claude:search" content="A journal finder for India's One Nation One Subscription (ONOS) APC-supported journals. Paste a paper title, keywords or abstract and get a ranked shortlist of matching journals with publisher, ISSN and links. Works like a journal suggester or manuscript-to-journal matcher, with publisher filters.">
+<meta name="description" content="Find suitable journals from India's ONOS APC-supported list by pasting a paper title, keywords or abstract.">
+<meta property="og:title" content="ONOS APC Journal Finder">
+<meta property="og:description" content="Rank ONOS APC-supported journals by fit with your paper's title, keywords or abstract.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--panel:#fff;--ink:#14222e;--muted:#566574;--line:#cfd8df;--accent:#2f3e9e;--accent-ink:#fff;--mark:#ffe9a8;--bar:#2f3e9e;--bar-bg:#dde4ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a24;--panel:#162634;--ink:#e6edf3;--muted:#9db0c0;--line:#2a3d4d;--accent:#8c9bff;--accent-ink:#0f1a24;--mark:#5b4a12;--bar:#8c9bff;--bar-bg:#2a3d4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a24;--panel:#162634;--ink:#e6edf3;--muted:#9db0c0;--line:#2a3d4d;--accent:#8c9bff;--accent-ink:#0f1a24;--mark:#5b4a12;--bar:#8c9bff;--bar-bg:#2a3d4d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:40px 20px 48px}
+h1{font:600 clamp(30px,5vw,44px)/1.1 Newsreader,Georgia,"Times New Roman",serif;margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:62ch;margin:0 0 26px}
+label.q{display:block;font-weight:600;margin-bottom:6px}
+textarea{width:100%;min-height:120px;resize:vertical;padding:14px 16px;font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:6px}
+textarea:focus,select:focus,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:14px 0 6px}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;max-width:100%}
+.chk{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:6px;padding:10px 18px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--accent)}
+.sp{flex:1}
+.ex{margin:16px 0 0;color:var(--muted);font-size:14px}
+.ex button{font-weight:400;font-size:14px;padding:5px 10px;margin:4px 6px 0 0;background:transparent;color:var(--ink);border-color:var(--line)}
+.ex button:hover{border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:34px 0 8px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.bar h2{font:600 22px Newsreader,Georgia,serif;margin:0}
+.bar .n{color:var(--muted);font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+li.j{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.sc{text-align:left}
+.sc b{display:block;font:600 24px/1 Newsreader,Georgia,serif}
+.sc small{color:var(--muted);font-size:12px}
+.meter{height:5px;background:var(--bar-bg);margin-top:6px;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bar)}
+.t{font:600 20px/1.25 Newsreader,Georgia,serif;margin:0 0 4px}
+.t a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.t a:hover{text-decoration-color:var(--accent)}
+.m{color:var(--muted);font-size:14px}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.chips span.hit{border-color:var(--accent);color:var(--accent);font-weight:600}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px}
+.empty{padding:28px 0;color:var(--muted)}
+.more{text-align:center;margin-top:20px}
+.note{margin-top:28px;padding:14px 16px;border-left:4px solid var(--accent);background:var(--panel);font-size:14px;color:var(--muted)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer a{color:var(--accent)}
+@media (max-width:560px){li.j{grid-template-columns:1fr;gap:8px}.sc{display:flex;gap:10px;align-items:center}.meter{width:90px;margin:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ONOS APC Journal Finder</h1>
+<p class="lede">Paste the title, keywords or abstract of your paper. The finder ranks the <span id="total"></span> journals supported for APC under One Nation One Subscription by how well their titles and subject areas fit.</p>
+
+<label class="q" for="q">Paper title, keywords or abstract</label>
+<textarea id="q" placeholder="e.g. Bibliometric analysis of open access publishing in Indian universities"></textarea>
+<div class="row">
+<label class="chk" for="pub">Publisher
+<select id="pub"><option value="">All publishers</option></select></label>
+<label class="chk"><input type="checkbox" id="nomulti"> Hide multidisciplinary journals</label>
+<span class="sp"></span>
+<button class="ghost" id="clr" type="button">Clear</button>
+<button id="go" type="button">Find journals</button>
+</div>
+<div class="ex">Try: <span id="exs"></span></div>
+
+<div id="out" hidden>
+<div class="bar"><h2>Suggested journals</h2><span><span class="n" id="cnt"></span> <button class="ghost" id="cp" type="button">Copy list</button></span></div>
+<ol id="list"></ol>
+<div class="more"><button class="ghost" id="more" type="button" hidden>Show 15 more</button></div>
+<div class="note">Matching uses journal titles and subject areas only, so treat the list as a shortlist. Check each journal's aims and scope, indexing and current ONOS eligibility at <a href="https://onos.gov.in/apc-support" target="_blank" rel="noopener">onos.gov.in/apc-support</a> before submitting. Journals with no subject listed match on title alone.</div>
+</div>
+
+<footer>
+Data: ONOS APC-supported journal list, downloaded 08-12-2026 (subject to revision by the ONOS Core Committee).<br>
+Research Help Desk by Dr Naheem KT. Compiled by: Dr. Naheem KT, ARP Library, Pondicherry University.
+<a href="https://orcid.org/0000-0002-0623-8090" target="_blank" rel="noopener">ORCID</a> ·
+<a href="https://www.youtube.com/@ResearchHelpDesk" target="_blank" rel="noopener">YouTube</a>
+</footer>
+</div>
+<script>
+const J=__DATA__;
+const STOP=new Set("a an the of in on for and or to with by from at as is are was were be been this that these those using use used based study analysis approach effect effects its their into between among via towards toward case new how what which who when where can may more most than not we our paper research results method methods review impact role".split(" "));
+const stem=w=>{w=w.toLowerCase();if(w.length>5&&w.endsWith("ies"))return w.slice(0,-3)+"y";if(w.length>6&&w.endsWith("ing"))return w.slice(0,-3);if(w.length>4&&w.endsWith("es"))return w.slice(0,-2);if(w.length>3&&w.endsWith("s")&&!w.endsWith("ss"))return w.slice(0,-1);if(w.length>5&&w.endsWith("ed"))return w.slice(0,-2);return w};
+const toks=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!STOP.has(w)).map(stem);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* topic words -> subject categories they point to */
+const CON=[
+["librar|bibliometric|scientometric|informetric|citation|scholarly communication|open access|research evaluation|altmetric|information literacy|knowledge management|digital preservation|institutional repositor","Library and Information Sciences|Information Systems"],
+["machine learning|deep learning|neural|artificial intelligence|\\bai\\b|nlp|natural language|large language|classification|prediction","Artificial Intelligence|Computer Science Applications|Computer Vision"],
+["software|algorithm|programming|blockchain|cloud|internet of things|\\biot\\b|cyber|network","Software|Computer Networks|Computer Science|Information Systems"],
+["data mining|big data|database|analytics|data science","Information Systems|Computer Science Applications|Statistics"],
+["cancer|tumou?r|oncolog|chemotherap","Oncology|Cancer Research"],
+["clinical|patient|disease|hospital|therapy|treatment|surgery|diagnos","Medicine|Surgery|Clinical|Public Health"],
+["covid|pandemic|epidemi|vaccin|infection|virus|public health","Public Health|Epidemiology|Infectious Diseases|Virology|Health Policy"],
+["mental health|depress|anxiety|psychiatr|stress|wellbeing|well-being","Psychiatry and Mental health|Clinical Psychology|Psychology"],
+["nursing|midwif|caregiv","Nursing|Health"],
+["drug|pharma|medicine discovery|toxicolog","Pharmacology|Pharmaceutical Science|Toxicology"],
+["gene|genom|dna|rna|mutation|crispr","Genetics|Molecular Biology|Genomics"],
+["protein|enzyme|metabol","Biochemistry|Molecular Biology"],
+["microb|bacteri|antibiotic|antimicrobial","Microbiology|Infectious Diseases"],
+["climate|global warming|carbon|emission|greenhouse","Global and Planetary Change|Environmental Science|Atmospheric Science|Sustainability"],
+["biodiversity|conservation|species|ecosystem|wildlife|forest","Ecology|Nature and Landscape Conservation|Evolution"],
+["water|river|groundwater|hydrolog|wastewater","Water Science and Technology|Environmental|Hydrology"],
+["pollution|contaminat|waste|remediation","Pollution|Environmental Chemistry|Waste Management"],
+["soil|crop|agricultur|farm|irrigation|yield|plant","Agronomy and Crop Science|Soil Science|Plant Science|Agricultural and Biological Sciences"],
+["food|nutrition|diet|dairy|fermentation","Food Science|Nutrition and Dietetics"],
+["solar|wind energy|renewable|battery|hydrogen|fuel|energy storage","Renewable Energy|Energy|Electrochemistry"],
+["nano|polymer|composite|alloy|material|corrosion|coating","Materials Science|Polymers and Plastics|Nanoscience|Mechanical Engineering"],
+["catalys|synthesis|organic|reaction|molecule|spectroscop","Organic Chemistry|Catalysis|Analytical Chemistry|Chemistry"],
+["quantum|photon|laser|optic|semiconductor|plasma","Physics|Optics|Condensed Matter|Atomic and Molecular"],
+["astro|galax|cosmolog|star|telescope","Astronomy and Astrophysics|Space and Planetary Science"],
+["earthquake|seismic|geolog|mineral|tectonic","Geology|Geophysics|Earth and Planetary"],
+["civil|concrete|structur|bridge|construction","Civil and Structural Engineering|Building and Construction"],
+["robot|control system|automation|sensor|signal processing|wireless|antenna|circuit","Control and Systems Engineering|Electrical and Electronic Engineering|Signal Processing"],
+["mathemat|theorem|equation|topology|algebra|probabilit|statistic","Mathematics|Statistics|Applied Mathematics"],
+["education|student|teacher|curricul|pedagog|learning outcome|classroom|school|universit|higher education","Education"],
+["econom|financ|trade|market|inflation|banking|fiscal","Economics|Finance|Business"],
+["manage|organi[sz]ation|leadership|entrepreneur|marketing|supply chain|business|strategy","Management|Business|Strategy|Marketing|Organizational Behavior"],
+["polic|govern|politic|democra|public administration|international relations","Political Science|Public Administration|Sociology and Political Science|Policy"],
+["law|legal|court|justice|regulation|rights","Law|Policy and Law"],
+["sociolog|gender|caste|inequality|migration|community|social","Sociology|Social Sciences|Gender Studies|Anthropology"],
+["psycholog|cognit|behaviou?r|personality|emotion","Psychology|Experimental and Cognitive Psychology|Social Psychology"],
+["history|archaeolog|heritage|colonial","History|Archaeology|Cultural Studies"],
+["language|linguistic|literature|translation|discourse","Linguistics|Language|Literature"],
+["urban|city|cities|planning|housing|transport|mobility","Urban Studies|Geography, Planning and Development|Transportation"],
+["development|poverty|sustainab|sdg","Development|Sustainability and the Environment|Planning and Development"],
+["communication|media|journalism|social media","Communication|Media"],
+["tourism|hospitality|travel","Tourism"],
+["sport|exercise|physical activity|rehabilitat","Orthopedics and Sports Medicine|Physical Therapy|Rehabilitation"],
+["neuro|brain|cogniti.*impair|alzheimer|parkinson","Neurology|Neuroscience|Cognitive Neuroscience"],
+["heart|cardio|hypertens|diabet|obes|kidney|liver","Cardiology|Endocrinology|Internal Medicine|Nephrology|Hepatology"],
+["imaging|radiolog|mri|ultrasound","Radiology|Radiological|Biomedical Engineering"],
+["dental|oral|tooth","Dentistry"],
+["veterinar|livestock|animal","Veterinary|Animal Science"],
+["fish|aquacultur|marine|ocean","Aquatic Science|Oceanography|Ecology"]
+].map(([k,s])=>({k:new RegExp(k,"i"),s:s.split("|").map(x=>x.toLowerCase())}));
+
+const N=J.length;
+const D=J.map(j=>{const subs=j[3]?j[3].split(", "):[];return {j,tt:toks(j[0]),tl:j[0].toLowerCase(),subs,sl:subs.map(s=>s.toLowerCase()),st:new Set(toks(j[3]||"")),multi:/multidisciplinary/i.test(j[3]||"")}});
+const df={};D.forEach(d=>{new Set([...d.tt,...d.st]).forEach(t=>df[t]=(df[t]||0)+1)});
+const idf=t=>Math.log(1+N/((df[t]||0)+.5));
+
+function search(text,pub,nomulti){
+ const qt=[...new Set(toks(text))];const ql=text.toLowerCase();
+ const bi=[];const raw=(ql.match(/[a-z0-9]+/g)||[]).filter(w=>!STOP.has(w));for(let i=0;i<raw.length-1;i++)bi.push(raw[i]+" "+raw[i+1]);
+ const cons=CON.filter(c=>c.k.test(ql));
+ const res=[];
+ for(const d of D){
+  if(pub&&d.j[4]!==pub)continue;if(nomulti&&d.multi)continue;
+  let sc=0;const tw=new Set(),sh=new Set();
+  for(const t of qt){const w=idf(t);const inT=d.tt.includes(t),inS=d.st.has(t);if(inT){sc+=w*2;tw.add(t)}if(inS){sc+=w*1.2;d.subs.forEach((s,i)=>{if(toks(s).includes(t))sh.add(i)})}}
+  for(const b of bi){if(d.tl.includes(b))sc+=4;d.sl.forEach((s,i)=>{if(s.includes(b)){sc+=2.5;sh.add(i)}})}
+  for(const c of cons){let hit=0;d.sl.forEach((s,i)=>{if(c.s.some(x=>s.includes(x))){hit++;sh.add(i)}});if(hit)sc+=2.2+Math.min(hit-1,2)*.8}
+  if(sc>0)res.push({d,sc,tw,sh});
+ }
+ res.sort((a,b)=>b.sc-a.sc||a.d.j[0].localeCompare(b.d.j[0]));
+ return {res,qt};
+}
+const $=id=>document.getElementById(id);
+let cur=[],shown=0,qts=[];
+function hl(title){const set=new Set(qts);return title.replace(/[A-Za-z0-9]+|[^A-Za-z0-9]+/g,m=>/^[A-Za-z0-9]/.test(m)&&set.has(stem(m))&&m.length>2?`<mark>${esc(m)}</mark>`:esc(m))}
+function card(r,top,i){const j=r.d.j,pct=Math.max(8,Math.round(r.sc/top*100));
+ const iss=[j[1]&&"ISSN "+j[1],j[2]&&"e-ISSN "+j[2]].filter(Boolean).join(" · ");
+ const chips=r.d.subs.map((s,k)=>`<span class="${r.sh.has(k)?"hit":""}">${esc(s)}</span>`).join("");
+ return `<li class="j"><div class="sc"><b>${pct}%</b><small>fit</small><div class="meter"><i style="width:${pct}%"></i></div></div><div><h3 class="t"><a href="${esc(j[5])}" target="_blank" rel="noopener">${hl(j[0])}</a></h3><div class="m">${esc(j[4])}${iss?" · "+esc(iss):""}</div>${chips?`<div class="chips">${chips}</div>`:`<div class="m">No subject listed</div>`}</div></li>`}
+function render(){const top=cur[0]?cur[0].sc:1;$("list").innerHTML=cur.slice(0,shown).map((r,i)=>card(r,top,i)).join("");$("more").hidden=shown>=cur.length;$("cnt").textContent=`Showing ${Math.min(shown,cur.length)} of ${cur.length} matches`}
+function run(){
+ const text=$("q").value.trim();
+ if(text.length<3){$("out").hidden=true;return}
+ const {res,qt}=search(text,$("pub").value,$("nomulti").checked);cur=res;qts=qt;shown=15;
+ $("out").hidden=false;
+ if(!res.length){$("list").innerHTML='<li class="empty">No journals matched. Try broader keywords such as the discipline name (for example "education" or "public health"), or clear the publisher filter.</li>';$("more").hidden=true;$("cnt").textContent="0 matches";return}
+ render();
+}
+let tm;$("q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(run,350)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+$("go").onclick=run;$("pub").onchange=run;$("nomulti").onchange=run;
+$("more").onclick=()=>{shown+=15;render()};
+$("clr").onclick=()=>{$("q").value="";$("pub").value="";$("nomulti").checked=false;$("out").hidden=true;$("q").focus()};
+$("cp").onclick=async()=>{const t=cur.slice(0,shown).map((r,i)=>`${i+1}. ${r.d.j[0]} | ${r.d.j[4]} | ${[r.d.j[1],r.d.j[2]].filter(Boolean).join(", ")} | ${r.d.j[5]}`).join("\n");
+ try{await navigator.clipboard.writeText(t);$("cp").textContent="Copied"}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");$("cp").textContent="Copied"}catch(_){$("cp").textContent="Copy blocked"}a.remove()}
+ setTimeout(()=>$("cp").textContent="Copy list",1800)};
+$("total").textContent=N;
+const pc={};J.forEach(j=>pc[j[4]]=(pc[j[4]]||0)+1);
+Object.entries(pc).sort((a,b)=>b[1]-a[1]).forEach(([p,n])=>{const o=document.createElement("option");o.value=p;o.textContent=`${p} (${n})`;$("pub").appendChild(o)});
+["Bibliometric analysis of open access publishing in Indian universities","Machine learning for early detection of breast cancer","Groundwater quality and climate change in coastal aquifers"].forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=s;b.onclick=()=>{$("q").value=s;run()};$("exs").appendChild(b)});
+</script>
+</body>
+</html>
